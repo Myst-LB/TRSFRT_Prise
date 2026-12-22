@@ -71,6 +71,23 @@ svg.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColo
 .wrap { display: grid; grid-template-columns: minmax(0, 840px) 208px; gap: 48px; justify-content: center;
   padding: 36px max(24px, env(safe-area-inset-right, 0px)) 40vh max(24px, env(safe-area-inset-left, 0px)) }
 .wrap.large { grid-template-columns: minmax(0, 1320px); padding-bottom: 96px }
+/* écrans larges (3.5.0) : de 1600 à 2399 px (demi-écran d'un ultra-large), la colonne s'étire du sommaire au plan ;
+   paragraphes et listes gardent leur largeur de lecture (68ch), code, tableaux et blocs prennent la place.
+   Dès 2400 px (ultra-large plein écran) : colonne compagnon. Chaque bloc (code, tableau, « à valider », cartes, captures)
+   se range à droite, en face du texte qui le précède (rangées .rangee construites au chargement ; ailleurs elles
+   s'effacent : display: contents). Schémas et titres gardent toute la largeur. */
+.rangee, .r-texte, .r-blocs { display: contents }
+@media (min-width: 1600px) {
+  .wrap { grid-template-columns: minmax(0, 1fr) 248px; justify-content: stretch; gap: 56px; padding-left: 56px; padding-right: 28px }
+  .wrap.large { grid-template-columns: minmax(0, 1fr); padding-right: 56px }
+}
+@media (min-width: 2400px) {
+  .wrap { grid-template-columns: minmax(0, calc(68ch + 48px + 1200px)) 248px; justify-content: center }
+  .rangee { display: grid; grid-template-columns: 68ch minmax(0, 1fr); gap: 0 48px; align-items: start }
+  .r-texte, .r-blocs { display: block; min-width: 0 }
+  .r-blocs > :first-child { margin-top: 6px }
+  .r-texte > :last-child, .r-blocs > :last-child { margin-bottom: 18px }
+}
 
 /* ---- volet gauche : sommaire */
 nav.toc { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 10px; padding: 14px 10px 10px;
@@ -523,7 +540,7 @@ dialog#zoom button { position: fixed; top: 14px; right: 14px }
     <button type="button" id="ouvrir-recherche"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span>Rechercher…</span><kbd>Ctrl K</kbd></button>
     <div class="eyebrow">Sommaire</div>
     <ol id="toc"><li class="p"><a href="#1-présentation">1. Présentation</a><ol><li><a href="#ce-que-fait-le-projet">Ce que fait le projet</a></li><li><a href="#contexte-et-décisions">Contexte et décisions</a></li><li><a href="#vue-densemble">Vue d&#x27;ensemble</a></li><li><a href="#contenu-du-dépôt">Contenu du dépôt</a></li></ol></li><li class="p"><a href="#2-installation-et-exploitation">2. Installation et exploitation</a><ol><li><a href="#préparer-un-projet">Préparer un projet</a></li><li><a href="#lancer-le-générateur">Lancer le générateur</a></li><li><a href="#dépannage">Dépannage</a></li><li><a href="#si-le-script-échoue-à-la-main">Si le script échoue : à la main</a></li><li><a href="#maintenance-dépendances-versions-vulnérabilités">Maintenance : dépendances, versions, vulnérabilités</a></li></ol></li><li class="p"><a href="#3-utilisation">3. Utilisation</a><ol><li><a href="#les-feuilles-du-classeur">Les feuilles du classeur</a></li><li><a href="#la-feuille-câblage">La feuille CÂBLAGE</a></li><li><a href="#la-feuille-changements-all-switch">La feuille Changements All Switch</a></li><li><a href="#la-colonne-poe-quel-port-prévoir">La colonne POE : quel port prévoir</a></li><li><a href="#numéro-de-prise-dans-la-description">Numéro de prise dans la description</a></li><li><a href="#hors-gabarit-et-doublons">Hors gabarit et doublons</a></li></ol></li><li class="p"><a href="#4-développement">4. Développement</a><ol><li><a href="#architecture">Architecture</a></li><li><a href="#disposition-des-colonnes-une-seule-source">Disposition des colonnes : une seule source</a></li><li><a href="#les-formules">Les formules</a></li><li><a href="#présentation-empruntée-au-gabarit">Présentation empruntée au gabarit</a></li><li><a href="#optimisations-de-laudit-2026-11-16">Optimisations de l&#x27;audit (2026-11-16)</a></li><li><a href="#recettes-dajustement">Recettes d&#x27;ajustement</a></li></ol></li><li class="p"><a href="#5-tests">5. Tests</a><ol><li><a href="#lancer-les-tests">Lancer les tests</a></li><li><a href="#ce-qui-nest-pas-couvert">Ce qui n&#x27;est pas couvert</a></li></ol></li><li class="p"><a href="#6-suivi-du-projet">6. Suivi du projet</a><ol><li><a href="#passation-état-de-fin-de-session">Passation : état de fin de session</a></li><li><a href="#prochaines-étapes">Prochaines étapes</a></li><li><a href="#régénérer-ce-wiki">Régénérer ce wiki</a></li></ol></li></ol>
-    <div class="bas"><button type="button" id="ouvrir-apparence"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 5a3 3 0 0 1 0 6" /></svg>Apparence</button><span>Généré le 2026-11-16</span></div>
+    <div class="bas"><button type="button" id="ouvrir-apparence"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M8 5a3 3 0 0 1 0 6" /></svg>Apparence</button><span>Généré le 2026-12-22</span></div>
   </nav>
   <div class="centre">
     <div class="barre">
@@ -535,7 +552,7 @@ dialog#zoom button { position: fixed; top: 14px; right: 14px }
         <header class="top">
           <div class="eyebrow">Réaménagement du câblage · Réseau</div>
           <h1>Wiki Changement Câblage</h1>
-          <div class="infos"><span>Généré le 2026-11-16</span><span>66 min de lecture</span><span>6 parties</span><span>3 à valider</span></div>
+          <div class="infos"><span>Généré le 2026-12-22</span><span>66 min de lecture</span><span>6 parties</span><span>3 à valider</span></div>
           <div class="intro">
 <p class="lead">Générateur du classeur Excel de réaménagement du câblage : à partir des sorties brutes d'un lot de switchs
 (<code>show running-config</code>, <code>show power inline</code>), il produit <code>Projet_Réaménagement_Câblage_&lt;XXXX&gt;.xlsx</code>, qui sert à
@@ -1351,7 +1368,7 @@ directe à la ligne écartée parce que l'équipe trie CÂBLAGE.</li>
 python docs/wiki/gen.py          <span class="cm"># zéro « ATTENTION » attendu</span></code></pre></figure>
 <p>Schémas nouveaux ou modifiés : Node + Playwright (Chromium) ; Mermaid 11.17.2 est fourni par le skill docs-wiki.</p>
 </section>
-        <footer class="pied">Source : docs/WIKI.md · TRSFRT_Prise · docs-wiki 3.4.0 · Contributeurs : Claude</footer>
+        <footer class="pied">Source : docs/WIKI.md · TRSFRT_Prise · docs-wiki 3.6.0 · Contributeurs : Claude</footer>
       </main>
       <aside class="rail" aria-label="Plan de la partie en cours">
         <div class="eyebrow">Sur cette page</div>
@@ -1652,8 +1669,8 @@ python docs/wiki/gen.py          <span class="cm"># zéro « ATTENTION » attend
   function deux(n) { return (n < 10 ? '0' : '') + n; }
   function nomPartie(s) { var h = s.querySelector(':scope > h1'); return h ? h.textContent.replace(/#$/, '').trim() : ''; }
   parties.forEach(function (s, i) {
-    var nom = nomPartie(s).replace(/^\d+\.\s*/, '');
-    s.querySelectorAll('h2[id]').forEach(function (h, k) { h.dataset.sur = deux(i + 1) + '.' + deux(k + 1) + ' // ' + nom; });
+    var titre = nomPartie(s), nom = titre.replace(/^\d+\.\s*/, ''), no = /^\d+\./.test(titre) ? parseInt(titre, 10) : i + 1;   // numéro écrit dans le titre : « 0. TLDR » = 00
+    s.querySelectorAll('h2[id]').forEach(function (h, k) { h.dataset.sur = deux(no) + '.' + deux(k + 1) + ' // ' + nom; });
     if (parties.length < 2) return;
     var nav = document.createElement('nav'); nav.className = 'suite'; nav.setAttribute('aria-label', 'Partie précédente et suivante');
     [[parties[i - 1], 'precedente', '← Précédent'], [parties[i + 1], 'suivante', 'Suivant →']].forEach(function (x) {
@@ -2100,7 +2117,11 @@ python docs/wiki/gen.py          <span class="cm"># zéro « ATTENTION » attend
     // Va au premier endroit de la section qui contient le texte, et le surligne un instant
     var h = r.e.h, el = h, cible = h;
     while (el && (el === h || !/^H[1-3]$/.test(el.tagName))) {
-      if (norm(texteCherche(el)).indexOf(q) >= 0 && el !== h) { cible = el; break; }
+      if (norm(texteCherche(el)).indexOf(q) >= 0 && el !== h) {
+        cible = el;
+        if (el.classList.contains('rangee')) cible = [].slice.call(el.querySelectorAll('.r-texte > *, .r-blocs > *')).filter(function (x) { return norm(texteCherche(x)).indexOf(q) >= 0; })[0] || el;
+        break;
+      }
       el = el.nextElementSibling;
     }
     history.replaceState(null, '', '#' + h.id);
@@ -2125,6 +2146,34 @@ python docs/wiki/gen.py          <span class="cm"># zéro « ATTENTION » attend
   liste.addEventListener('mousemove', function (e) { var li = e.target.closest('li[data-k]'); if (li && +li.dataset.k !== sel) choisir(+li.dataset.k); });
   pal.addEventListener('click', function (e) { if (e.target === pal) pal.close(); });
 
+  /* ---- colonne compagnon (3.5.0) : entre deux titres, chaque groupe « textes + blocs » forme une rangée (texte à
+     gauche, blocs à droite dès 2400 px) ; des blocs placés avant tout texte vont en face du texte qui les suit, des blocs
+     seuls restent à droite. Schémas, titres, navigation : hors rangée, sur toute la largeur. */
+  var BLOC = 'figure.code, div.tbl, div.avalider, div.onglets-code, div.cartes, div.shots, figure.shot, pre, table';
+  var TEXTE = 'p, ul, ol, dl, blockquote, h4, h5, h6';
+  contenu.querySelectorAll('section.partie').forEach(function (sec) {
+    var groupe = [];
+    function fermer() {
+      var blocs = groupe.filter(function (x) { return x.matches(BLOC); });
+      if (blocs.length) {
+        var r = document.createElement('div'), g = document.createElement('div'), d = document.createElement('div');
+        r.className = 'rangee'; g.className = 'r-texte'; d.className = 'r-blocs';
+        sec.insertBefore(r, groupe[0]);
+        groupe.forEach(function (x) { (x.matches(BLOC) ? d : g).appendChild(x); });
+        r.appendChild(g); r.appendChild(d);
+      }
+      groupe = [];
+    }
+    [].slice.call(sec.children).forEach(function (el) {
+      if (el.matches(BLOC)) groupe.push(el);
+      else if (el.matches(TEXTE)) {
+        var vuTexte = groupe.some(function (x) { return x.matches(TEXTE); }), dernier = groupe[groupe.length - 1];
+        if (vuTexte && dernier && dernier.matches(BLOC)) fermer();   // texte après « texte + blocs » : nouvelle rangée
+        groupe.push(el);
+      } else fermer();
+    });
+    fermer();
+  });
 })();
 </script>
 </body>

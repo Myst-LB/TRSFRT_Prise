@@ -56,7 +56,7 @@ try:
 except ImportError:
     sys.exit('Module manquant : pip install markdown-it-py')
 
-VERSION_DOCS_WIKI = '3.4.0'   # = skills/docs-wiki/VERSION de Myst-skills (vérifié par test/test_docs_wiki.sh)
+VERSION_DOCS_WIKI = '3.6.0'   # = skills/docs-wiki/VERSION de Myst-skills (vérifié par test/test_docs_wiki.sh)
 DOSSIER = Path(__file__).resolve().parent
 RACINE = DOSSIER.parent.parent
 # Réglages du projet : docs/wiki/wiki.json (titre, surtitre, cle, liens, hors_depot, accent), voir le skill docs-wiki

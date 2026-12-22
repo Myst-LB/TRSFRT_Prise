@@ -71,6 +71,23 @@ svg.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColo
 .wrap { display: grid; grid-template-columns: minmax(0, 840px) 208px; gap: 48px; justify-content: center;
   padding: 36px max(24px, env(safe-area-inset-right, 0px)) 40vh max(24px, env(safe-area-inset-left, 0px)) }
 .wrap.large { grid-template-columns: minmax(0, 1320px); padding-bottom: 96px }
+/* écrans larges (3.5.0) : de 1600 à 2399 px (demi-écran d'un ultra-large), la colonne s'étire du sommaire au plan ;
+   paragraphes et listes gardent leur largeur de lecture (68ch), code, tableaux et blocs prennent la place.
+   Dès 2400 px (ultra-large plein écran) : colonne compagnon. Chaque bloc (code, tableau, « à valider », cartes, captures)
+   se range à droite, en face du texte qui le précède (rangées .rangee construites au chargement ; ailleurs elles
+   s'effacent : display: contents). Schémas et titres gardent toute la largeur. */
+.rangee, .r-texte, .r-blocs { display: contents }
+@media (min-width: 1600px) {
+  .wrap { grid-template-columns: minmax(0, 1fr) 248px; justify-content: stretch; gap: 56px; padding-left: 56px; padding-right: 28px }
+  .wrap.large { grid-template-columns: minmax(0, 1fr); padding-right: 56px }
+}
+@media (min-width: 2400px) {
+  .wrap { grid-template-columns: minmax(0, calc(68ch + 48px + 1200px)) 248px; justify-content: center }
+  .rangee { display: grid; grid-template-columns: 68ch minmax(0, 1fr); gap: 0 48px; align-items: start }
+  .r-texte, .r-blocs { display: block; min-width: 0 }
+  .r-blocs > :first-child { margin-top: 6px }
+  .r-texte > :last-child, .r-blocs > :last-child { margin-bottom: 18px }
+}
 
 /* ---- volet gauche : sommaire */
 nav.toc { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 10px; padding: 14px 10px 10px;
@@ -744,8 +761,8 @@ dialog#zoom button { position: fixed; top: 14px; right: 14px }
   function deux(n) { return (n < 10 ? '0' : '') + n; }
   function nomPartie(s) { var h = s.querySelector(':scope > h1'); return h ? h.textContent.replace(/#$/, '').trim() : ''; }
   parties.forEach(function (s, i) {
-    var nom = nomPartie(s).replace(/^\d+\.\s*/, '');
-    s.querySelectorAll('h2[id]').forEach(function (h, k) { h.dataset.sur = deux(i + 1) + '.' + deux(k + 1) + ' // ' + nom; });
+    var titre = nomPartie(s), nom = titre.replace(/^\d+\.\s*/, ''), no = /^\d+\./.test(titre) ? parseInt(titre, 10) : i + 1;   // numéro écrit dans le titre : « 0. TLDR » = 00
+    s.querySelectorAll('h2[id]').forEach(function (h, k) { h.dataset.sur = deux(no) + '.' + deux(k + 1) + ' // ' + nom; });
     if (parties.length < 2) return;
     var nav = document.createElement('nav'); nav.className = 'suite'; nav.setAttribute('aria-label', 'Partie précédente et suivante');
     [[parties[i - 1], 'precedente', '← Précédent'], [parties[i + 1], 'suivante', 'Suivant →']].forEach(function (x) {
@@ -905,7 +922,11 @@ dialog#zoom button { position: fixed; top: 14px; right: 14px }
     // Va au premier endroit de la section qui contient le texte, et le surligne un instant
     var h = r.e.h, el = h, cible = h;
     while (el && (el === h || !/^H[1-3]$/.test(el.tagName))) {
-      if (norm(texteCherche(el)).indexOf(q) >= 0 && el !== h) { cible = el; break; }
+      if (norm(texteCherche(el)).indexOf(q) >= 0 && el !== h) {
+        cible = el;
+        if (el.classList.contains('rangee')) cible = [].slice.call(el.querySelectorAll('.r-texte > *, .r-blocs > *')).filter(function (x) { return norm(texteCherche(x)).indexOf(q) >= 0; })[0] || el;
+        break;
+      }
       el = el.nextElementSibling;
     }
     history.replaceState(null, '', '#' + h.id);
@@ -930,6 +951,34 @@ dialog#zoom button { position: fixed; top: 14px; right: 14px }
   liste.addEventListener('mousemove', function (e) { var li = e.target.closest('li[data-k]'); if (li && +li.dataset.k !== sel) choisir(+li.dataset.k); });
   pal.addEventListener('click', function (e) { if (e.target === pal) pal.close(); });
 
+  /* ---- colonne compagnon (3.5.0) : entre deux titres, chaque groupe « textes + blocs » forme une rangée (texte à
+     gauche, blocs à droite dès 2400 px) ; des blocs placés avant tout texte vont en face du texte qui les suit, des blocs
+     seuls restent à droite. Schémas, titres, navigation : hors rangée, sur toute la largeur. */
+  var BLOC = 'figure.code, div.tbl, div.avalider, div.onglets-code, div.cartes, div.shots, figure.shot, pre, table';
+  var TEXTE = 'p, ul, ol, dl, blockquote, h4, h5, h6';
+  contenu.querySelectorAll('section.partie').forEach(function (sec) {
+    var groupe = [];
+    function fermer() {
+      var blocs = groupe.filter(function (x) { return x.matches(BLOC); });
+      if (blocs.length) {
+        var r = document.createElement('div'), g = document.createElement('div'), d = document.createElement('div');
+        r.className = 'rangee'; g.className = 'r-texte'; d.className = 'r-blocs';
+        sec.insertBefore(r, groupe[0]);
+        groupe.forEach(function (x) { (x.matches(BLOC) ? d : g).appendChild(x); });
+        r.appendChild(g); r.appendChild(d);
+      }
+      groupe = [];
+    }
+    [].slice.call(sec.children).forEach(function (el) {
+      if (el.matches(BLOC)) groupe.push(el);
+      else if (el.matches(TEXTE)) {
+        var vuTexte = groupe.some(function (x) { return x.matches(TEXTE); }), dernier = groupe[groupe.length - 1];
+        if (vuTexte && dernier && dernier.matches(BLOC)) fermer();   // texte après « texte + blocs » : nouvelle rangée
+        groupe.push(el);
+      } else fermer();
+    });
+    fermer();
+  });
 })();
 </script>
 </body>
